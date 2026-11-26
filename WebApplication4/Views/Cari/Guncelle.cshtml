@@ -1,0 +1,105 @@
+@using WebApplication4.Data
+@model WebApplication4.ViewModel.CariGuncelleViewModel
+
+@{
+    var sehirler = ViewData["sehirler"] as List<Sehir>;
+    var ilceler = ViewData["ilceler"] as List<Ilce>;
+}
+<form method="post">
+    <input type="hidden" asp-for="Id"/>
+    <div class="mb-3">
+        <label asp-for="Kodu" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Kodu">
+        <span asp-validation-for="Kodu"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Unvan" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Unvan">
+        <span asp-validation-for="Unvan"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="VKN" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="VKN">
+        <span asp-validation-for="VKN"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="VergiDairesi" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="VergiDairesi">
+        <span asp-validation-for="VergiDairesi"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Adres" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Adres">
+        <span asp-validation-for="Adres"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Sehir" class="form-label"></label>
+        <select name="Sehir" id="Sehir" class="form-select">
+            <option value="">Seçiniz</option>
+            @foreach (var item in sehirler)
+            {
+                @if (item.Id == Model.Sehir)
+                {
+                    <option selected value="@item.Id">@item.Adi</option>
+                }
+                else
+                {
+                    <option value="@item.Id">@item.Adi</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="Sehir"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Ilce" class="form-label"></label>
+        <select name="Ilce" id="Ilce" class="form-select">
+            <option value="">Seçiniz</option>
+            @foreach (var item in ilceler)
+            {
+                @if (item.Id == Model.Ilce)
+                {
+                    <option selected value="@item.Id">@item.Adi</option>
+                }
+                else
+                {
+                    <option value="@item.Id">@item.Adi</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="Ilce"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+</form>
+
+@section Scripts{
+    @{
+        Html.RenderPartial("_ValidationScriptsPartial");
+    }
+    
+    <script>
+        const selectSehir = document.querySelector("#Sehir");
+        const selectIlce = document.querySelector("#Ilce");
+
+        selectSehir.addEventListener("change", (event) => {
+            
+            selectIlce.innerHTML = "";
+            const seciniz = document.createElement("option");
+            seciniz.text = "Seçiniz";
+            selectIlce.add(seciniz);
+
+            
+            fetch("/api/Ilceler?id="+event.target.value).then( function(response){
+                return response.json();
+            }).then(json => {
+                json.forEach(eleman => {
+                    const ilce = document.createElement("option");
+                    ilce.value = eleman.id;
+                    ilce.text = eleman.adi;
+                    selectIlce.add(ilce, null);
+                });
+            });
+           
+        });
+
+    </script>
+}

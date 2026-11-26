@@ -1,0 +1,76 @@
+@using WebApplication4.Data
+@using WebApplication4.Helpers
+@model WebApplication4.ViewModel.CariEkleViewModel
+
+@{
+    var sehirler = ViewData[ViewDataKeys.Cari.Ekle.SehirlerKey] as List<Sehir>;
+}
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Kodu" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Kodu">
+        <span asp-validation-for="Kodu"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Unvan" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Unvan">
+        <span asp-validation-for="Unvan"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="VKN" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="VKN">
+        <span asp-validation-for="VKN"></span>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Şehir</label>
+        <select name="Sehir" id="Sehir" class="form-select">
+            <option value="">Seçiniz</option>
+            @foreach (var item in sehirler)
+            {
+            <option value="@item.Id">@item.Adi</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">İlçe</label>
+        <select name="Ilce" id="Ilce" class="form-select">
+            <option value="">Seçiniz</option>
+        </select>
+
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+</form>
+
+@section Scripts {
+    @{
+        Html.RenderPartial("_ValidationScriptsPartial");
+
+    }
+    
+    <script>
+        const selectSehir = document.getElementById("Sehir");
+        const selectIlce = document.querySelector("#Ilce");
+
+        selectSehir.addEventListener("change", (event) => {
+            
+            selectIlce.innerHTML = "";
+            const seciniz = document.createElement("option");
+            seciniz.text = "Seçiniz";
+            selectIlce.add(seciniz);
+
+            
+            fetch("/api/Ilceler?id="+event.target.value).then( function(response){
+                return response.json();
+            }).then(json => {
+                json.forEach(eleman => {
+                    const ilce = document.createElement("option");
+                    ilce.value = eleman.id;
+                    ilce.text = eleman.adi;
+                    selectIlce.add(ilce, null);
+                });
+            });
+           
+        });
+
+    </script>
+}

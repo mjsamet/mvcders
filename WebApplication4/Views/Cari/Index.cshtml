@@ -1,0 +1,24 @@
+@model WebApplication4.ViewModel.IndexViewModel
+<table class="table">
+    <thead>
+        <tr>
+
+            <th scope="col">Kodu</th>
+            <th scope="col">Unvan</th>
+            <th scope="col">İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Cariler)
+    {
+            int a = item.Id;
+            int b = 5;
+            string c = "deneme";
+            <tr>
+            <td>@item.Kodu</td>
+            <td>@item.Unvani</td>
+            <td><a class="btn btn-warning" asp-action="Guncelle" asp-route-id="@item.Id">Güncelle</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

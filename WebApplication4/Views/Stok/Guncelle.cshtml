@@ -1,0 +1,40 @@
+﻿@model WebApplication4.ViewModel.StokGuncelleViewModel
+
+<form method="post">
+    <input type="hidden" asp-for="Id"/>
+    <div class="mb-3">
+        <label asp-for="Kodu" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Kodu">
+        <span asp-validation-for="Kodu"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Adi" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Adi">
+        <span asp-validation-for="Adi"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="BirimAdi" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="BirimAdi">
+        <span asp-validation-for="BirimAdi"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Barkod" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Barkod">
+        <span asp-validation-for="Barkod"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Miktar" class="form-label"></label>
+        <input type="text" class="form-control" asp-for="Miktar">
+        <span asp-validation-for="Miktar"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+</form>
+
+    
+
+@section Scripts{
+    @{
+        Html.RenderPartial("_ValidationScriptsPartial");
+
+    }
+}

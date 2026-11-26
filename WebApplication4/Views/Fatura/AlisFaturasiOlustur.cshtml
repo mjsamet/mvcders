@@ -1,0 +1,188 @@
+﻿@using WebApplication4.Data
+@using WebApplication4.Helpers
+@model WebApplication4.ViewModel.Fatura.AlisFaturasiOlusturViewModel
+@{
+    var cariler = ViewData[ViewDataKeys.Fatura.FaturaOlus.CarilerKey] as List<Cari>;
+    var stoklar = ViewData[ViewDataKeys.Fatura.FaturaOlus.StoklarKey] as List<Stok>;
+    string veri = "[";
+    foreach (var cari in cariler)
+    {
+        veri += "{unvan:'" + cari.Unvan + "',id:" + cari.Id+"},";
+    }
+
+    veri += "]";
+
+    string veriStok = "[";
+    foreach (var stok in stoklar)
+    {
+        veriStok += "{adi:'" + stok.Adi + "',id:" + stok.Id + ", birimFiyat:"+stok.Miktar+"},";
+    }
+
+    veriStok += "]";
+}
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="CariId" class="form-label"></label>
+        <div class="search-select">
+            <button id="dropdownBtn" type="button" data-bs-toggle="dropdown">
+                <span>Cari Seçimi</span>
+                <input type="hidden" asp-for="CariId"/>
+                <i class="bi bi-caret-down-fill"></i>
+            </button>
+            <span asp-validation-for="CariId" />
+            <ul class="dropdown-menu">
+                <li>
+                    <input autofocus type="text" placeholder="Ara..." onkeyup="filterData(this.value)"/>
+                </li>
+                <div id="search-select-filtered-options">
+                    
+                </div>
+            </ul>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FaturaTarihi" class="form-label"></label>
+        <input asp-for="FaturaTarihi" type="date" class="form-control"/>
+        <span asp-validation-for="FaturaTarihi"/>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FaturaNumarasi" class="form-label"></label>
+        <input asp-for="FaturaNumarasi" type="text" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Aciklama" class="form-label"></label>
+        <textarea name="Aciklama" cols="5" class="form-control"></textarea>
+    </div>
+    <hr/>
+    <div class="mb-3 ">
+        <label class="form-label">Kalemler</label>
+        <div>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th scope="col">Stok Seçimi</th>
+                    <th scope="col">Birim Fiyatı</th>
+                    <th scope="col">Adet</th>
+                    <th scope="col">Toplam Tutar</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <th>
+                        <div class="search-select">
+                            <button id="dropdownStokBtn" type="button" data-bs-toggle="dropdown">
+                                <span>Stok Seçimi</span>
+                               <input type="hidden" name="StokId" id="StokId"/>
+                                <i class="bi bi-caret-down-fill"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <input autofocus type="text" placeholder="Ara..." onkeyup="filterDataStok(this.value)"/>
+                                </li>
+                                <div id="search-select-stok-filtered-options">
+                    
+                                </div>
+                            </ul>
+                        </div>
+                    </th>
+                    <td><span id="stokFiyat"></span></td>
+                    <td>
+                        <input name="StokAdet" type="number" class="form-control" onchange="toplamFiyatHesapla(this.value)" onkeyup="toplamFiyatHesapla(this.value)"/>
+                    </td>
+                    <td><span id="toplamTutar"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <hr/>
+    <div class="mb-3">
+        <button type="submit" class="btn btn-danger">Kaydet</button>
+    </div>
+</form>
+
+@section Scripts
+{
+    <script>
+        const cariler = @Html.Raw(veri)
+        const stoklar = @Html.Raw(veriStok);
+        let seciliStok = null;
+
+        function filterData(value) {
+            var filtered = cariler.filter(veri => veri.unvan.toLowerCase().includes(value.toLowerCase()));
+            setSelectOptions(filtered)
+        }
+
+        function filterDataStok(value) {
+            var filtered = stoklar.filter(veri => veri.adi.toLowerCase().includes(value.toLowerCase()));
+            setSelectOptionsStok(filtered)
+            
+        }
+
+        function setSelectOptionsStok(data = stoklar) {
+            const selectOptions = document.getElementById('search-select-stok-filtered-options')
+            selectOptions.innerHTML = ''
+
+            if (data.length < 1) {
+                let option = document.createElement('li')
+                option.innerHTML = `<a class="dropdown-item disabled" href="#">Kayıt bulunamadı</a>`
+                selectOptions.appendChild(option)
+            }
+
+            for (let i = 0; i < data.length; i++) {
+                let option = document.createElement('li')
+                option.innerHTML = '<a class="dropdown-item" href="#">' + data[i].adi + '</a>'
+                option.onclick = e => selectStok(data[i]);
+                selectOptions.appendChild(option)
+            }
+        }
+
+        function setSelectOptions(data = cariler) {
+            const selectOptions = document.getElementById('search-select-filtered-options')
+            selectOptions.innerHTML = ''
+
+            if (data.length < 1) {
+                let option = document.createElement('li')
+                option.innerHTML = `<a class="dropdown-item disabled" href="#">Kayıt bulunamadı</a>`
+                selectOptions.appendChild(option)
+            }
+            
+
+            for (let i = 0; i < data.length; i++) {
+                let option = document.createElement('li')
+                option.innerHTML = '<a class="dropdown-item" href="#">'+data[i].unvan+'</a>'
+                option.addEventListener('click', function(event){
+                    selectCari(data[i]);
+                });
+                selectOptions.appendChild(option)
+            }
+        }
+
+        function selectCari(deger) {
+            document.getElementById('CariId').value = deger.id;
+            document.getElementById('dropdownBtn').children[0].textContent = deger.unvan;
+        }
+
+        function selectStok(deger){
+            document.getElementById('StokId').value = deger.id;
+            document.getElementById('dropdownStokBtn').children[0].textContent = deger.adi;
+            document.getElementById("stokFiyat").textContent = deger.birimFiyat;
+            seciliStok = deger;
+        }
+
+        function toplamFiyatHesapla(adet){
+            //const stokId = Number(document.getElementById('StokId').value);
+            //const seciliStok = stoklar.filter(v => v.id === stokId)[0];
+            if(seciliStok === null) return;
+            document.getElementById('toplamTutar').textContent = (Number(adet) * seciliStok.birimFiyat);
+        }
+        setSelectOptions(cariler);
+        setSelectOptionsStok();
+          </script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+}

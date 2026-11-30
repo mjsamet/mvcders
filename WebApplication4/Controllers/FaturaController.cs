@@ -79,7 +79,6 @@ public class FaturaController : Controller
             Aciklama = model.Aciklama
         };
         
-
         var kalem = new FaturaKalem
         {
             Fatura = fatura,
@@ -88,9 +87,10 @@ public class FaturaController : Controller
             Adet = model.StokAdet
         };
 
+        fatura.Kalemler.Add(kalem);
 
         _dbContext.Fatura.Add(fatura);
-        _dbContext.FaturaKalem.Add(kalem);
+        //_dbContext.FaturaKalem.Add(kalem);
         await _dbContext.SaveChangesAsync();
         return Redirect("/");
     }

@@ -14,7 +14,7 @@ public class AlisFaturasiOlusturViewModel
     public string? Aciklama { get; set; }
     public int StokId { get; set; }
     public int StokAdet { get; set; }
-    //public List<AlisFaturasiOlusturKalemViewModel> Kalemler { get; set; }
+    public List<AlisFaturasiOlusturKalemViewModel> Kalemler { get; set; }
 
 }
 

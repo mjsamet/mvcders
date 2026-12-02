@@ -12,8 +12,7 @@ public class AlisFaturasiOlusturViewModel
     public string FaturaNumarasi { get; set; }
     [Display(Name = "Açıklama")]
     public string? Aciklama { get; set; }
-    public int StokId { get; set; }
-    public int StokAdet { get; set; }
+
     public List<AlisFaturasiOlusturKalemViewModel> Kalemler { get; set; }
 
 }

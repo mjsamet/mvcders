@@ -58,7 +58,7 @@
     <div class="mb-3 ">
         <label class="form-label">Kalemler</label>
         <div>
-            <table class="table">
+            <table class="table" id="tabloStoklar">
                 <thead>
                 <tr>
                     <th scope="col">Stok Seçimi</th>
@@ -69,7 +69,7 @@
                 </thead>
                 <tbody>
                 <tr>
-                    <th>
+                    <td>
                         <div class="search-select">
                             <button id="dropdownStokBtn" type="button" data-bs-toggle="dropdown">
                                 <span>Stok Seçimi</span>
@@ -85,7 +85,7 @@
                                 </div>
                             </ul>
                         </div>
-                    </th>
+                    </td>
                     <td><span id="stokFiyat"></span></td>
                     <td>
                         <input name="StokAdet" type="number" class="form-control" onchange="toplamFiyatHesapla(this.value)" onkeyup="toplamFiyatHesapla(this.value)"/>
@@ -112,6 +112,27 @@
         function filterData(value) {
             var filtered = cariler.filter(veri => veri.unvan.toLowerCase().includes(value.toLowerCase()));
             setSelectOptions(filtered)
+        }
+
+        function SatirEkle(){
+            let satir = document.createElement('tr');
+            
+            let tdStokSecim = document.createElement('td');
+            tdStokSecim.innerText = "deneme ilk sutun";
+            let tdStokFiyat = document.createElement('td');
+            tdStokFiyat.innerText = "deneme fiyat hücresi";
+            let tdStokAdet = document.createElement('td');
+            tdStokAdet.innerHTML = '<input type="text" class="form-control" />';
+            let tdStokTutar = document.createElement('td');
+            tdStokTutar.innerText = '0';
+
+            satir.appendChild(tdStokSecim);
+            satir.appendChild(tdStokFiyat);
+            satir.appendChild(tdStokAdet);
+            satir.appendChild(tdStokTutar);
+
+            const body = document.querySelector("#tabloStoklar tbody");
+            body.appendChild(satir);
         }
 
         function filterDataStok(value) {

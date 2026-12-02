@@ -56,41 +56,47 @@ public class FaturaController : Controller
             return View(model);
         }
 
-        var stok = await _dbContext.Stok.Where(v => v.Id == model.StokId).FirstOrDefaultAsync();
-        if (stok == null)
-        {
-            ModelState.AddModelError("StokId", "Lütfen bir stok seçin");
-            return View(model);
-        }
-
         decimal kdvOran = 0.01M;
-        var kalemTutar = stok.BirimFiyat * model.StokAdet;
-        var kdvTutari = kalemTutar * kdvOran;
-
+        decimal toplamKalemTutar = 0;
+        decimal toplamKdvTutari = 0;
         var fatura = new Fatura
         {
             CariId = cari.Id,
             FaturaTarihi = model.FaturaTarihi,
             FaturaNumarasi = model.FaturaNumarasi,
-            KDVMatrah = kalemTutar,
-            KDVTutari = kdvTutari,
-            ToplamTutar = kalemTutar,
-            OdenecekTutar = kalemTutar + kdvTutari,
             Aciklama = model.Aciklama
         };
-        
-        var kalem = new FaturaKalem
-        {
-            Fatura = fatura,
-            StokId = stok.Id,
-            BirimFiyat = stok.BirimFiyat,
-            Adet = model.StokAdet
-        };
 
-        fatura.Kalemler.Add(kalem);
+        foreach (var kalem in model.Kalemler)
+        {
+            var stok = await _dbContext.Stok.Where(v => v.Id == kalem.StokId).FirstOrDefaultAsync();
+            if (stok == null)
+            {
+                ModelState.AddModelError("StokId", "Lütfen bir stok seçin");
+                return View(model);
+            }
+
+            toplamKalemTutar += stok.BirimFiyat * kalem.Adet;
+            toplamKdvTutari += toplamKalemTutar * kdvOran;
+
+            var faturaKalem = new FaturaKalem
+            {
+                Fatura = fatura,
+                StokId = stok.Id,
+                BirimFiyat = stok.BirimFiyat,
+                Adet = kalem.Adet
+            };
+
+            fatura.Kalemler.Add(faturaKalem);
+        }
+
+        fatura.KDVMatrah = toplamKalemTutar;
+        fatura.KDVTutari = toplamKdvTutari;
+        fatura.ToplamTutar = toplamKalemTutar;
+        fatura.OdenecekTutar = toplamKalemTutar + toplamKdvTutari;
 
         _dbContext.Fatura.Add(fatura);
-        //_dbContext.FaturaKalem.Add(kalem);
+
         await _dbContext.SaveChangesAsync();
         return Redirect("/");
     }

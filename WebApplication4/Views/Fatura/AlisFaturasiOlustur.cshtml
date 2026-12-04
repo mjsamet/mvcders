@@ -58,6 +58,7 @@
     <div class="mb-3 ">
         <label class="form-label">Kalemler</label>
         <div>
+            <button type="button" class="btn btn-danger" onclick="SatirEkle()">Yeni Satır Ekle</button>
             <table class="table" id="tabloStoklar">
                 <thead>
                 <tr>
@@ -68,13 +69,12 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr>
+                @* <tr>
                     <td>
                         <div class="search-select">
-                            <button id="dropdownStokBtn" type="button" data-bs-toggle="dropdown">
+                            <button id="dropdownStokBtn" type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
                                 <span>Stok Seçimi</span>
                                <input type="hidden" name="StokId" id="StokId"/>
-                                <i class="bi bi-caret-down-fill"></i>
                             </button>
                             <ul class="dropdown-menu">
                                 <li>
@@ -91,7 +91,7 @@
                         <input name="StokAdet" type="number" class="form-control" onchange="toplamFiyatHesapla(this.value)" onkeyup="toplamFiyatHesapla(this.value)"/>
                     </td>
                     <td><span id="toplamTutar"></span></td>
-                </tr>
+                </tr> *@
                 </tbody>
             </table>
         </div>
@@ -107,24 +107,43 @@
     <script>
         const cariler = @Html.Raw(veri)
         const stoklar = @Html.Raw(veriStok);
-        let seciliStok = null;
+       
+        let stokSayaci = 0;
 
         function filterData(value) {
             var filtered = cariler.filter(veri => veri.unvan.toLowerCase().includes(value.toLowerCase()));
             setSelectOptions(filtered)
         }
 
+
+
         function SatirEkle(){
+           
             let satir = document.createElement('tr');
             
             let tdStokSecim = document.createElement('td');
-            tdStokSecim.innerText = "deneme ilk sutun";
+            tdStokSecim.innerHTML = `
+            <div class="search-select">
+                            <button id="dropdownStokBtn${stokSayaci}" type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
+                                <span>Stok Seçimi</span>
+                               <input type="hidden" name="Kalemler[${stokSayaci}].StokId" id="Stok${stokSayaci}"/>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <input autofocus type="text" placeholder="Ara..." onkeyup="filterDataStok(this.value,${stokSayaci})"/>
+                                </li>
+                                <div id="${stokSayaci}">
+                    
+                                </div>
+                            </ul>
+                        </div>
+            `;
             let tdStokFiyat = document.createElement('td');
-            tdStokFiyat.innerText = "deneme fiyat hücresi";
+            tdStokFiyat.innerHTML = `<span id="StokFiyat${stokSayaci}" ></span> `;
             let tdStokAdet = document.createElement('td');
-            tdStokAdet.innerHTML = '<input type="text" class="form-control" />';
+            tdStokAdet.innerHTML = `<input name="Kalemler[${stokSayaci}].Adet" type="number" class="form-control" onchange="toplamFiyatHesapla(this.value, ${stokSayaci})" onkeyup="toplamFiyatHesapla(this.value, ${stokSayaci})"/>`;
             let tdStokTutar = document.createElement('td');
-            tdStokTutar.innerText = '0';
+            tdStokTutar.innerHTML = `<span id="toplamTutar${stokSayaci}" ></span> `;
 
             satir.appendChild(tdStokSecim);
             satir.appendChild(tdStokFiyat);
@@ -133,16 +152,18 @@
 
             const body = document.querySelector("#tabloStoklar tbody");
             body.appendChild(satir);
+            setSelectOptionsStok(stoklar, stokSayaci);
+             stokSayaci++;
         }
 
-        function filterDataStok(value) {
+        function filterDataStok(value, id) {
             var filtered = stoklar.filter(veri => veri.adi.toLowerCase().includes(value.toLowerCase()));
-            setSelectOptionsStok(filtered)
+            setSelectOptionsStok(filtered, id)
             
         }
 
-        function setSelectOptionsStok(data = stoklar) {
-            const selectOptions = document.getElementById('search-select-stok-filtered-options')
+        function setSelectOptionsStok(data = stoklar, id) {
+            const selectOptions = document.getElementById(id)
             selectOptions.innerHTML = ''
 
             if (data.length < 1) {
@@ -154,7 +175,7 @@
             for (let i = 0; i < data.length; i++) {
                 let option = document.createElement('li')
                 option.innerHTML = '<a class="dropdown-item" href="#">' + data[i].adi + '</a>'
-                option.onclick = e => selectStok(data[i]);
+                option.onclick = e => selectStok(data[i], id);
                 selectOptions.appendChild(option)
             }
         }
@@ -185,21 +206,23 @@
             document.getElementById('dropdownBtn').children[0].textContent = deger.unvan;
         }
 
-        function selectStok(deger){
-            document.getElementById('StokId').value = deger.id;
-            document.getElementById('dropdownStokBtn').children[0].textContent = deger.adi;
-            document.getElementById("stokFiyat").textContent = deger.birimFiyat;
+        function selectStok(deger, id){
+            document.getElementById('Stok'+id).value = deger.id;
+            document.getElementById('dropdownStokBtn'+id).children[0].textContent = deger.adi;
+            document.getElementById("StokFiyat"+id).textContent = deger.birimFiyat;
             seciliStok = deger;
+            return false;
         }
 
-        function toplamFiyatHesapla(adet){
-            //const stokId = Number(document.getElementById('StokId').value);
-            //const seciliStok = stoklar.filter(v => v.id === stokId)[0];
+        function toplamFiyatHesapla(adet, id){
+            const stokId = Number(document.getElementById('Stok'+id).value);
+            const seciliStok = stoklar.filter(v => v.id == stokId)[0];
             if(seciliStok === null) return;
-            document.getElementById('toplamTutar').textContent = (Number(adet) * seciliStok.birimFiyat);
+            document.getElementById('toplamTutar'+id).textContent = (Number(adet) * seciliStok.birimFiyat);
         }
         setSelectOptions(cariler);
-        setSelectOptionsStok();
+        //setSelectOptionsStok();
+        SatirEkle();
           </script>
 }
 
